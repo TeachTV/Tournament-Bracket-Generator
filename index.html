@@ -166,7 +166,11 @@ function svgEscape(v){return escapeHTML(String(v??''))}
 function bracketGraphic(){
   if(!teams.length)throw Error(t('need'));
   const data=bracketData(),R=data.length,start=Math.max(0,Math.min(viewStart,R-1)),split=layoutMode==='split';
-  const unit=88,top=108,step=244,cardW=210,x0=24,gap=34;
+  const unit=88,step=244,cardW=210,x0=24,gap=34;
+  const visiblePerSide=Math.max(1,2**(R-start-2));
+  // Keep the original v22 layout. Add only the minimum top room needed to
+  // place the winner block above the final in small split brackets.
+  const top=split?Math.max(108,302-visiblePerSide*44):108;
   const progress=getRoundProgress(data),selected=selectedMatches(data),orders=visualOrders(R);
   const sideOf=(r,m)=>{
     if(r>=R-1)return 'center';
@@ -177,13 +181,12 @@ function bracketGraphic(){
   const localOrders=orders.map((order,r)=>split&&r<R-1?{
     left:order.filter(m=>sideOf(r,m)==='left'),right:order.filter(m=>sideOf(r,m)==='right')
   }:null);
-  const visiblePerSide=Math.max(1,2**(R-start-2));
   const splitColumns=split?Math.max(0,R-start-1):0;
   const centerCardX=split?x0+splitColumns*step:x0+(R-start)*step;
   const centerAxis=split?centerCardX+cardW/2:null;
   // In split mode both sides are exact mirror images with identical outer margins.
-  const width=split?Math.max(cardW+2*x0,Math.ceil(centerAxis*2)):x0+(R-start+1)*step+20;
-  const height=split?Math.max(390,top+visiblePerSide*unit+245):Math.max(350,top+(2**(R-start-1))*unit+95);
+  const width=split?Math.max(cardW*1.5+2*x0,Math.ceil(centerAxis*2)):x0+(R-start+1)*step+125;
+  const height=split?Math.max(390,top+visiblePerSide*unit+245):Math.max(390,top+(2**(R-start-1))*unit+205);
   const center=(r,m)=>{
     if(!split)return top+(orders[r].indexOf(m)+.5)*2**(r-start)*unit;
     if(r===R-1)return top+visiblePerSide*unit/2;
@@ -218,7 +221,11 @@ function bracketGraphic(){
     else addActiveRoundHighlight(r,'center');
   }
   const finalCy=center(R-1,0),champX=split?centerCardX:x0+(R-start)*step;
-  const championY=split?finalCy+105:finalCy-48;
+  // Enlarge the winner display card by 1.5x while keeping it centered on the
+  // final column. The match cards and round columns retain their original size.
+  const winnerW=Math.round(cardW*1.5),winnerH=155,winnerX=split?champX+(cardW-winnerW)/2:champX,winnerCenterX=winnerX+winnerW/2;
+  // Keep the established v22 winner placement and creator-credit rules.
+  const championY=split?finalCy-232:finalCy-48;
   const pendingPaths=[],winPaths=[],focusPaths=[];
   for(let r=start;r<R;r++)for(let m=0;m<data[r].length;m++){
     const match=data[r][m],cy=center(r,m),x=xFor(r,m);
@@ -227,7 +234,9 @@ function bracketGraphic(){
     const fromY=cy+(hasWinner?(winnerSide===0?-15:15):0);
     let path;
     if(split&&r===R-1){
-      path=`M${x+cardW/2} ${cy+31}V${championY}`;
+      // In split layout, connect the final match to the winner card with one
+      // straight vertical line from the winner-card bottom to the final-card top.
+      path=`M${champX+cardW/2} ${championY+winnerH}V${cy-29}`;
     }else if(r<R-1){
       const par=Math.min(m,data[r].length-1-m),parentSide=m===par?0:1;
       const toY=center(r+1,par)+(parentSide===0?-15:15);
@@ -239,7 +248,7 @@ function bracketGraphic(){
         path=`M${x1} ${fromY}H${mid}V${toY}H${x2}`;
       }
     }else{
-      const x1=x+cardW,x2=champX,mid=(x1+x2)/2;
+      const x1=x+cardW,x2=winnerX;
       path=`M${x1} ${fromY}H${x2}`;
     }
     if(!hasWinner)pendingPaths.push(`<path d="${path}"/>`);
@@ -282,25 +291,28 @@ function bracketGraphic(){
   }
   const champion=data[R-1][0].winner;
   if(split){
-    const y=championY;
-    pieces.push(tx(champX+cardW/2,y-16,t('champion'),16,'#ffe2a2',800,'middle'));
-    pieces.push(rect(champX,y,cardW,103,'url(#champbg)','#b28a43',13,'stroke-width="1.5"'));
-    pieces.push(trophyIcon(champX+cardW/2,y+24,30));
-    pieces.push(`<clipPath id="championNameClip">${rect(champX+10,y+45,cardW-20,28,'#fff','none',0)}</clipPath>`);
-    pieces.push(`<g clip-path="url(#championNameClip)">${tx(champX+cardW/2,y+61,champion?.name||t('championPending'),15,'#fff2ce',800,'middle')}</g>`);
-    pieces.push(tx(champX+cardW/2,y+86,champion?t('championDetail'):'',11,'#d9bd84',600,'middle'));
-    pieces.push(tx(champX+cardW/2,y+125,`${t('developedBy')} · 티치TV (TEACH_TV)`,11,'#d0ddf1',700,'middle'));
-    pieces.push(tx(champX+cardW/2,y+143,'YouTube @ARIA_TEACH_TV',10,'#91bdf9',500,'middle'));
+    const y=championY,cx=champX+cardW/2;
+    pieces.push(tx(cx,y-18,t('champion'),18,'#ffe2a2',800,'middle'));
+    pieces.push(rect(winnerX,y,winnerW,winnerH,'url(#champbg)','#b28a43',18,'stroke-width="1.8"'));
+    pieces.push(trophyIcon(cx,y+36,45));
+    pieces.push(`<clipPath id="championNameClip">${rect(winnerX+15,y+68,winnerW-30,42,'#fff','none',0)}</clipPath>`);
+    pieces.push(`<g clip-path="url(#championNameClip)">${tx(cx,y+90,champion?.name||t('championPending'),22,'#fff2ce',800,'middle')}</g>`);
+    pieces.push(tx(cx,y+130,champion?t('championDetail'):'',16,'#d9bd84',600,'middle'));
+    // In split layout, creator credits remain below the final match group.
+    pieces.push(tx(cx,finalCy+50,`${t('developedBy')} · 티치TV (TEACH_TV)`,11,'#d0ddf1',700,'middle'));
+    pieces.push(tx(cx,finalCy+66,'YouTube @ARIA_TEACH_TV',10,'#91bdf9',500,'middle'));
   }else{
-    pieces.push(tx(champX+cardW/2,32,t('champion'),16,'#ffe2a2',800,'middle'));
-    const cardY=finalCy-48;
-    pieces.push(rect(champX,cardY,cardW,103,'url(#champbg)','#b28a43',13,'stroke-width="1.5"'));
-    pieces.push(trophyIcon(champX+cardW/2,cardY+24,30));
-    pieces.push(`<clipPath id="championNameClip">${rect(champX+10,cardY+45,cardW-20,28,'#fff','none',0)}</clipPath>`);
-    pieces.push(`<g clip-path="url(#championNameClip)">${tx(champX+cardW/2,cardY+61,champion?.name||t('championPending'),15,'#fff2ce',800,'middle')}</g>`);
-    pieces.push(tx(champX+cardW/2,cardY+86,champion?t('championDetail'):'',11,'#d9bd84',600,'middle'));
-    pieces.push(`<clipPath id="creatorCreditClip">${rect(champX-20,cardY+113,cardW+40,24,'#fff','none',0)}</clipPath>`);pieces.push(`<g clip-path="url(#creatorCreditClip)">${tx(champX+cardW/2,cardY+125,`${t('developedBy')} · 티치TV (TEACH_TV)`,11,'#d0ddf1',700,'middle')}</g>`);
-    pieces.push(tx(champX+cardW/2,cardY+143,'YouTube @ARIA_TEACH_TV',10,'#91bdf9',500,'middle'));
+    // Align the enlarged winner card's vertical center with the final match card.
+    // Match cards are 60px tall and begin at finalCy - 29, so their exact center is finalCy + 1.
+    const cx=winnerCenterX,cardY=finalCy+1-winnerH/2;
+    pieces.push(tx(cx,32,t('champion'),18,'#ffe2a2',800,'middle'));
+    pieces.push(rect(winnerX,cardY,winnerW,winnerH,'url(#champbg)','#b28a43',18,'stroke-width="1.8"'));
+    pieces.push(trophyIcon(cx,cardY+36,45));
+    pieces.push(`<clipPath id="championNameClip">${rect(winnerX+15,cardY+68,winnerW-30,42,'#fff','none',0)}</clipPath>`);
+    pieces.push(`<g clip-path="url(#championNameClip)">${tx(cx,cardY+90,champion?.name||t('championPending'),22,'#fff2ce',800,'middle')}</g>`);
+    pieces.push(tx(cx,cardY+130,champion?t('championDetail'):'',16,'#d9bd84',600,'middle'));
+    pieces.push(`<clipPath id="creatorCreditClip">${rect(winnerX-20,cardY+166,winnerW+40,28,'#fff','none',0)}</clipPath>`);pieces.push(`<g clip-path="url(#creatorCreditClip)">${tx(cx,cardY+180,`${t('developedBy')} · 티치TV (TEACH_TV)`,13,'#d0ddf1',700,'middle')}</g>`);
+    pieces.push(tx(cx,cardY+200,'YouTube @ARIA_TEACH_TV',12,'#91bdf9',500,'middle'));
   }
   pieces.push(`</svg>`);
   return {markup:pieces.join(''),width,height,data,R,start,top,step,x0,cardW,center,xFor,progress};
