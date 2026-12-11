@@ -80,6 +80,12 @@ textarea{background:#0a1728;border:1px solid #354d6a;box-shadow:inset 0 0 0 1px 
 #bracketArt .print-state-label{visibility:hidden}
 @media(max-width:650px){.round-tab-row .group-round-tabs.layout-mode-buttons{flex:0 1 100%;align-self:auto;gap:3px}.group-round-tabs.layout-mode-buttons .group-round-tab{padding:8px 10px;font-size:13px}.round-zoom-controls{padding:0}}
 
+/* v35: mouse drag-to-pan on the bracket viewport, without changing its geometry. */
+#bracketShell #bracket{user-select:none;-webkit-user-select:none}
+#bracketShell.pan-ready{cursor:grab}
+#bracketShell.is-panning,#bracketShell.is-panning *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+#bracketShell .group-state-control,#bracketShell .bracket-art [data-rank]{cursor:pointer}
+
 </style></head><body><main><header><div><h1 data-i18n="title"></h1><div class="muted" data-i18n="subtitle"></div></div><div class="head-tools"><div class="creator-credit"><span class="creator-name">티치TV (TEACH_TV)</span><a class="youtube-link" href="https://www.youtube.com/@ARIA_TEACH_TV" target="_blank" rel="noopener noreferrer" aria-label="티치TV YouTube"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z"/></svg>YouTube</a></div><label for="lang" data-i18n="language"></label><select id="lang"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option><option value="pt-BR">Português (Brasil)</option><option value="es">Español</option><option value="it">Italiano</option><option value="zh-TW">繁體中文</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ru">Русский</option><option value="id">Bahasa Indonesia</option><option value="th">ไทย</option><option value="vi">Tiếng Việt</option><option value="tr">Türkçe</option><option value="ar">العربية</option><option value="pl">Polski</option><option value="es-419">Español (Latinoamérica)</option><option value="uk">Українська</option><option value="cs">Čeština</option><option value="hu">Magyar</option><option value="nl">Nederlands</option><option value="sv">Svenska</option><option value="ro">Română</option><option value="hi">हिन्दी</option><option value="ms">Bahasa Melayu</option><option value="fil">Filipino</option><option value="pt-PT">Português (Portugal)</option></select></div></header>
 <div class="columns" style="margin-top:16px"><section class="panel"><h2 data-i18n="pasteTitle"></h2><p class="hint" data-i18n="pasteHint"></p><textarea id="input" spellcheck="false"></textarea><div class="actions"><button id="generate" class="primary" data-i18n="generate"></button><button id="randomGenerate" class="random-button" data-i18n="randomGenerate"></button><button id="demo" data-i18n="demo"></button><button id="clearInput" data-i18n="clearInput"></button></div><div id="message" class="message" role="status"></div></section><section class="panel help"><h2 data-i18n="howTitle"></h2><p data-i18n="how1"></p><p data-i18n="how2"></p><p data-i18n="how3"></p><div class="note" data-i18n="byeNote"></div><div class="stats" id="stats"></div></section></div>
 <section class="panel" id="bracketPanel"><h2><span data-i18n="bracketTitle"></span> <span class="stats" id="countPill"></span></h2><div class="actions"><button id="savePng" class="primary" data-i18n="savePng"></button><button id="copyPng" data-i18n="copyPng"></button><button id="exportCsv" data-i18n="csv"></button><button id="saveJson" data-i18n="backup"></button><button id="loadJson" data-i18n="restore"></button><button id="resetWinners" data-i18n="reset"></button></div><div class="view-toolbar operator-only"><label id="layoutModeLabel" data-i18n="layoutLabel">대진표 형태</label><div id="layoutMode" class="layout-mode-buttons" role="group" aria-labelledby="layoutModeLabel"><button type="button" data-layout="vertical" data-i18n="layoutVertical" aria-pressed="true">세로형</button><button type="button" data-layout="split" data-i18n="layoutSplit" aria-pressed="false">좌우형</button><button type="button" data-layout="groups" data-i18n="layoutGroups" aria-pressed="false">그룹 순서 보기</button></div></div><div class="team-toolbar operator-only"><label for="highlightTeam" data-i18n="highlightTeam">팀 강조</label><select id="highlightTeam"></select><label id="highlightScopeLabel" data-i18n="highlightScope">강조 범위</label><div id="highlightScope" class="layout-mode-buttons" role="group" aria-labelledby="highlightScopeLabel"><button type="button" data-scope="all" data-i18n="highlightAll" aria-pressed="true" disabled>전체 진출 경로</button><button type="button" data-scope="last" data-i18n="highlightLast" aria-pressed="false" disabled>마지막 참가 그룹</button></div><button type="button" class="clear-team" id="clearHighlight" data-i18n="highlightClear">강조 해제</button></div><div class="route-legend bracket-only"><span class="swatch" style="background:#48dec3"></span><span data-i18n="winRoute">승리 팀 연결선</span><span class="swatch" style="background:#ffd166"></span><span data-i18n="teamRoute">선택한 팀 강조</span></div><div class="round-toolbar operator-only"><label id="roundSelectLabel" data-i18n="bulkTitle"></label><div id="roundSelect" class="layout-mode-buttons" role="group" aria-labelledby="roundSelectLabel"></div><button type="button" data-bulk="upcoming" data-i18n="scheduled"></button><button type="button" class="primary" data-bulk="active" data-i18n="playing"></button><button type="button" data-bulk="finished" data-i18n="completedState"></button><span id="roundSummary" class="round-summary" role="status"></span></div><p class="round-legend" data-i18n="bulkHint"></p><p class="hint" data-i18n="noAutoAdvance"></p><p class="hint bracket-only" data-i18n="activeColumnHint"></p><p class="hint" data-i18n="pngNote"></p><div id="roundTabToolbar" class="group-view-toolbar operator-only" hidden><div class="round-tab-row"><div id="groupRoundTabs" class="group-round-tabs layout-mode-buttons" role="group" aria-label="Round"></div><div id="zoomControls" class="round-zoom-controls bracket-only" role="group" aria-labelledby="zoomLabel"><div class="zoom-fit-buttons"><button type="button" data-zoom="width" data-i18n="zoomFitWidth" aria-pressed="true">좌우 맞춤</button><button type="button" data-zoom="height" data-i18n="zoomFitHeight" aria-pressed="false">상하 맞춤</button><button type="button" data-zoom="fit" data-i18n="zoomFit" aria-pressed="false">화면 맞춤</button></div><div class="zoom-custom"><label id="zoomLabel" for="zoomCustomInput" data-i18n="zoomLabel">배율</label><input id="zoomCustomInput" type="number" min="0.1" max="300" step="0.1" inputmode="decimal" data-i18n-placeholder="zoomPlaceholder" aria-label="Custom zoom percentage"><span>%</span><button type="button" id="applyZoom" data-i18n="zoomApply">적용</button></div></div></div><span class="hint bracket-only" data-i18n="viewHint"></span><span class="hint group-only" data-i18n="how3"></span><span id="groupViewProgress" class="group-only" role="status"></span></div><div id="groupView" hidden><div id="groupCardGrid" class="group-card-grid"></div><p id="groupProvisional" class="hint" hidden data-i18n="groupProvisional"></p></div><div id="bracketShell" class="bracket-shell"><div id="emptyNotice" data-i18n="empty"></div><div id="bracket" class="bracket" hidden></div></div></section><footer><div class="footer-credit"><span><span data-i18n="developedBy">제작</span> <strong>티치TV (TEACH_TV)</strong></span><span>·</span><a href="https://www.youtube.com/@ARIA_TEACH_TV" target="_blank" rel="noopener noreferrer">YouTube @ARIA_TEACH_TV</a></div><div class="footer-note" data-i18n="footer"></div></footer><input type="file" id="file" accept=".json,application/json" hidden></main>
@@ -493,6 +499,55 @@ $('generate').addEventListener('click',()=>generateWithDraw('ranked'));
 $('randomGenerate').addEventListener('click',()=>generateWithDraw('random'));
 $('demo').addEventListener('click',()=>{$('input').value=Array.from({length:64},(_,i)=>`${i+1}\t${t('sample')} ${i+1}`).join('\n');notify('');});$('clearInput').addEventListener('click',()=>{$('input').value='';save();});
 $('bracket').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-rank]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});function selectWinner(e){const side=e.target.closest('[data-rank]');if(!side)return;const r=+side.dataset.r,m=+side.dataset.m,seed=+side.dataset.rank;if(!picks[r])picks[r]=[];picks[r][m]=picks[r][m]===seed?null:seed;groupStates[groupKey(r,m)]=picks[r][m]?'finished':(r===0?'active':'upcoming');refresh()}
+// v35: drag the scrollable viewport in either direction; a short click still selects a team.
+(function installBracketPan(){
+ const shell=$('bracketShell');
+ let gesture=null,suppressClick=false;
+ const threshold=5;
+ function ready(){return !groupView&&!$('bracket').hidden&&!shell.hidden;}
+ function updateCursor(){shell.classList.toggle('pan-ready',ready()&&(shell.scrollWidth>shell.clientWidth+1||shell.scrollHeight>shell.clientHeight+1));}
+ function finish(){
+  if(!gesture)return;
+  const id=gesture.id;gesture=null;shell.classList.remove('is-panning');
+  if(shell.hasPointerCapture(id))shell.releasePointerCapture(id);
+  updateCursor();
+ }
+ shell.addEventListener('pointerdown',e=>{
+  suppressClick=false;
+  if(!ready()||e.pointerType!=='mouse'||!e.isPrimary||e.button!==0||gesture)return;
+  if(e.target.closest('select,input,button,a,textarea,[contenteditable]'))return;
+  // Leave native scrollbar interaction alone (including RTL scrollbars).
+  const rect=shell.getBoundingClientRect(),x=e.clientX-rect.left-shell.clientLeft,y=e.clientY-rect.top-shell.clientTop;
+  if(x<0||y<0||x>=shell.clientWidth||y>=shell.clientHeight)return;
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,left:shell.scrollLeft,top:shell.scrollTop,dragging:false};
+ });
+ window.addEventListener('pointermove',e=>{
+  if(!gesture||gesture.id!==e.pointerId)return;
+  if(!(e.buttons&1)||!ready()){finish();return;}
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+  if(!gesture.dragging){
+   if(Math.hypot(dx,dy)<threshold)return;
+   gesture.dragging=true;suppressClick=true;
+   shell.classList.add('is-panning');
+   try{shell.setPointerCapture(e.pointerId)}catch(_){}
+  }
+  e.preventDefault();
+  shell.scrollLeft=gesture.left-dx;
+  shell.scrollTop=gesture.top-dy;
+ },{passive:false});
+ window.addEventListener('pointerup',e=>{if(gesture?.id===e.pointerId)finish()});
+ window.addEventListener('pointercancel',e=>{if(gesture?.id===e.pointerId)finish()});
+ shell.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId)finish()});
+ window.addEventListener('blur',finish);
+ shell.addEventListener('click',e=>{
+  if(suppressClick&&e.detail!==0){suppressClick=false;e.preventDefault();e.stopImmediatePropagation();}
+ },true);
+ shell.addEventListener('dragstart',e=>{if(gesture)e.preventDefault()});
+ // Update after zoom/round/layout changes, including SVG re-renders.
+ const observer=new ResizeObserver(updateCursor);observer.observe(shell);observer.observe($('bracket'));
+ new MutationObserver(updateCursor).observe($('bracket'),{attributes:true,childList:true,attributeFilter:['hidden','style']});
+ updateCursor();
+})();
 $('bracket').addEventListener('click',selectWinner);$('groupCardGrid').addEventListener('click',selectWinner);$('groupRoundTabs').addEventListener('click',e=>{const tab=e.target.closest('[data-group-round]');if(!tab)return;const r=Number(tab.dataset.groupRound);if(groupView)groupViewRound=r;else viewStart=r;refresh();if(!groupView){$('bracketShell').scrollLeft=0;$('bracketShell').scrollTop=0;}});$('resetWinners').addEventListener('click',()=>{if(!teams.length)return;if(confirm(t('resetAsk'))){picks=Array.from({length:totalRounds()},()=>[]);groupStates={};refresh();}});
 async function makeCanvas(){
   if(!teams.length)throw Error(t('need'));
